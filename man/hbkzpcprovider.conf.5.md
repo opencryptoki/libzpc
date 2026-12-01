@@ -24,7 +24,7 @@ the `hbkzpc provider`, following the OpenSSL configuration syntax
 The provider section for the `hbkzpc provider` specifies the shared library of
 the provider (mandatory) and an activation flag (optional).
 
-Since OpenSSL configuration supports drop-ins (keyword `.inlcude`), the
+Since OpenSSL configuration supports drop-ins (keyword `.include`), the
 configuration for the `hbkzpc provider` can also be placed in a separate
 configuration file.
 
@@ -72,6 +72,19 @@ by specifying the drop-in file or the drop-in directory (for example
 `/etc/pki/tls/openssl.d/` on Fedora).
 
     .include /path/to/drop-in-directory
+
+Once a configuration explicitly activates a provider, OpenSSL no longer
+activates the default provider implicitly. The drop-in above therefore relies
+on the main OpenSSL configuration activating the default provider explicitly,
+as Fedora does. If the main configuration only activates the default provider
+implicitly (for example Debian and Ubuntu, where `activate = 1` is commented
+out in the *default_sect* section), add the following lines to the drop-in.
+Otherwise no random number generator is available, and applications such as
+sshd(8) fail with "PRNG is not seeded", which can make the system unreachable
+via SSH.
+
+    [default_sect]
+    activate = 1
 
 The following configuration example covers a complete minimal OpenSSL
 configuration. It can be used for example as a temporary replacement for the
