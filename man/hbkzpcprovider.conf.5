@@ -22,7 +22,7 @@ shared library of the provider (mandatory) and an activation flag
 (optional).
 .PP
 Since OpenSSL configuration supports drop\-ins (keyword
-\f[CR].inlcude\f[R]), the configuration for the
+\f[CR].include\f[R]), the configuration for the
 \f[CR]hbkzpc provider\f[R] can also be placed in a separate
 configuration file.
 .SS Provider Section
@@ -74,6 +74,23 @@ directory (for example \f[CR]/etc/pki/tls/openssl.d/\f[R] on Fedora).
 .IP
 .EX
 \&.include /path/to/drop\-in\-directory
+.EE
+.PP
+Once a configuration explicitly activates a provider, OpenSSL no longer
+activates the default provider implicitly.
+The drop\-in above therefore relies on the main OpenSSL configuration
+activating the default provider explicitly, as Fedora does.
+If the main configuration only activates the default provider implicitly
+(for example Debian and Ubuntu, where \f[CR]activate = 1\f[R] is
+commented out in the \f[I]default_sect\f[R] section), add the following
+lines to the drop\-in.
+Otherwise no random number generator is available, and applications such
+as sshd(8) fail with \(lqPRNG is not seeded\(rq, which can make the
+system unreachable via SSH.
+.IP
+.EX
+[default_sect]
+activate = 1
 .EE
 .PP
 The following configuration example covers a complete minimal OpenSSL
